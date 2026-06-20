@@ -1,75 +1,1022 @@
+Berikut adalah seluruh kode HTML lengkap dari file adopt-me.html yang Anda unggah. Kode ini sudah menyatukan struktur HTML, gaya visual CSS (termasuk *dark mode* dan dekorasi), serta logika interaktif JavaScript di dalamnya:
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#8d6e63" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Adopt Me - Kucing Lokal</title>
-  <style>
-    :root { --bg: #f5f5dc; --card: #fffaf0; --text: #5d4037; --primary: #8d6e63; --accent: #795548; }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #2d2a26; --card: #3d3833; --text: #e0d4cc; --primary: #a1887f; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#C97C56" />
+<meta name="description" content="Adopt Me - Platform adopsi kucing lokal di Timika dengan proses mudah dan aman" />
+<link rel="manifest" href="manifest.json" />
+<title>Adopt Me - Kucing Lokal Timika 🐾</title>
+<style>
+  :root {
+    --primary: #C97C56;
+    --primary-dark: #B86A48;
+    --secondary: #F5A76E;
+    --accent: #FFD4B4;
+    --background: #FFF8F3;
+    --card-bg: #FFFFFF;
+    --text-dark: #4A3728;
+    --text-light: #7A6B63;
+    --success: #6BA17D;
+    --warning: #E8A15E;
+    --border: #E8D5C4;
+    --shadow-color: rgba(154, 92, 56, 0.18);
+    --heart: #E0556F;
+  }
+
+  html[data-theme="dark"] {
+    --primary: #F0A876;
+    --primary-dark: #E8935C;
+    --secondary: #D98F5F;
+    --accent: #6B4A35;
+    --background: #211712;
+    --card-bg: #2F2218;
+    --text-dark: #F7E9DA;
+    --text-light: #CBB6A4;
+    --border: #4A382B;
+    --shadow-color: rgba(0, 0, 0, 0.45);
+    --heart: #FF7E93;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --primary: #F0A876;
+      --primary-dark: #E8935C;
+      --secondary: #D98F5F;
+      --accent: #6B4A35;
+      --background: #211712;
+      --card-bg: #2F2218;
+      --text-dark: #F7E9DA;
+      --text-light: #CBB6A4;
+      --border: #4A382B;
+      --shadow-color: rgba(0, 0, 0, 0.45);
+      --heart: #FF7E93;
     }
-    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; transition: 0.3s; }
-    .header { background: var(--primary); color: white; padding: 30px 20px; text-align: center; }
-    .logo-circle { width: 80px; height: 80px; background: white; border-radius: 50%; margin: 0 auto 15px; border: 3px solid var(--accent); overflow: hidden; }
-    .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
-    .stats { display: flex; justify-content: space-around; background: var(--card); padding: 15px; margin: 20px; border-radius: 15px; font-weight: bold; }
-    .main { padding: 0 20px; max-width: 600px; margin: auto; }
-    .card { background: var(--card); border-radius: 15px; padding: 15px; border: 1px solid var(--accent); margin-bottom: 15px; cursor: pointer; transition: 0.2s; text-align: center; }
-    .meme-card:hover { transform: rotate(-3deg) scale(1.05); }
-    button { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 20px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; }
-    .btn-meme { background: #ff9800; margin-bottom: 20px; }
-    #adopt-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--card); padding: 25px; border-radius: 20px; box-shadow: 0 0 30px rgba(0,0,0,0.4); width: 85%; max-width: 350px; z-index: 100; }
-    input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid var(--accent); border-radius: 10px; box-sizing: border-box; background: var(--bg); color: var(--text); }
-  </style>
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background);
+    color: var(--text-dark);
+    line-height: 1.6;
+    transition: background-color .4s ease-in-out, color .4s ease-in-out;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ============ PAW PRINT BACKGROUND PATTERN (inline SVG data-uri) ============ */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23C97C56'%3E%3Cellipse cx='40' cy='30' rx='5' ry='6.5'/%3E%3Cellipse cx='52' cy='25' rx='5' ry='6.5'/%3E%3Cellipse cx='64' cy='29' rx='5' ry='6.5'/%3E%3Cellipse cx='74' cy='38' rx='5' ry='6.5'/%3E%3Cellipse cx='57' cy='52' rx='13' ry='16'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 120px 120px;
+    transition: opacity .4s ease;
+  }
+  html[data-theme="dark"] body::before { opacity: 0.035; }
+
+  /* ============ DECORATIVE GRADIENT BLOBS ============ */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(50px);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    transition: opacity .4s ease;
+  }
+  .blob-1 { width: 380px; height: 380px; top: -120px; right: -100px; background: radial-gradient(circle, var(--secondary), transparent 70%); }
+  .blob-2 { width: 320px; height: 320px; bottom: 10%; left: -120px; background: radial-gradient(circle, var(--primary), transparent 70%); }
+  .blob-3 { width: 260px; height: 260px; bottom: -80px; right: 5%; background: radial-gradient(circle, var(--accent), transparent 70%); }
+  html[data-theme="dark"] .blob { opacity: 0.18; }
+
+  main, header, footer { position: relative; z-index: 1; }
+
+  /* ============ HEADER & LOGO ============ */
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    padding: 18px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 16px var(--shadow-color);
+  }
+
+  .header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+  }
+
+  .logo-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: white;
+  }
+
+  .logo-mark {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.18);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,255,255,0.4);
+    transition: transform .4s ease-in-out;
+  }
+  .logo-section:hover .logo-mark { transform: rotate(-8deg) scale(1.08); }
+  .logo-mark svg { width: 32px; height: 32px; }
+
+  .logo-text h1 { font-size: 22px; font-weight: 700; margin: 0; }
+  .logo-text p { font-size: 12px; opacity: 0.95; margin: 0; }
+
+  .header-right { display: flex; align-items: center; gap: 18px; }
+
+  .nav-links { display: flex; gap: 20px; list-style: none; }
+  .nav-links a {
+    color: white; text-decoration: none; font-size: 14px; font-weight: 500;
+    position: relative; padding-bottom: 4px;
+    transition: opacity .4s ease-in-out;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 2px;
+    background: white; transition: width .4s ease-in-out;
+  }
+  .nav-links a:hover { opacity: 0.85; }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* Dark mode toggle switch */
+  .theme-toggle {
+    width: 56px; height: 30px; border-radius: 20px;
+    background: rgba(0,0,0,0.25);
+    border: 2px solid rgba(255,255,255,0.4);
+    position: relative; cursor: pointer; flex-shrink: 0;
+    transition: background .4s ease-in-out;
+  }
+  .theme-toggle .knob {
+    position: absolute; top: 2px; left: 2px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: white;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+    transition: transform .4s ease-in-out;
+  }
+  html[data-theme="dark"] .theme-toggle .knob { transform: translateX(24px); }
+  .theme-toggle .knob svg { width: 13px; height: 13px; }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 48px 20px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+  .hero h2 { font-size: 40px; margin-bottom: 14px; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.12); }
+  .hero p { font-size: 17px; margin-bottom: 6px; opacity: 0.95; }
+
+  .hero-paws { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
+  .hero-paws svg { width: 30px; height: 30px; opacity: 0.85; animation: pawBounce 1.8s ease-in-out infinite; }
+  .hero-paws svg:nth-child(2) { animation-delay: .2s; }
+  .hero-paws svg:nth-child(3) { animation-delay: .4s; }
+  @keyframes pawBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* ============ STATS ============ */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    background: var(--card-bg);
+    padding: 28px 20px;
+    max-width: 1200px;
+    margin: -28px auto 0;
+    border-radius: 18px 18px 0 0;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 -6px 20px var(--shadow-color);
+    transition: background-color .4s ease-in-out;
+  }
+  .stat-item {
+    text-align: center; padding: 16px;
+    background: var(--accent);
+    border-radius: 14px;
+    opacity: 0; transform: translateY(16px);
+    animation: fadeInUp .5s ease forwards;
+  }
+  .stat-item:nth-child(1) { animation-delay: .05s; }
+  .stat-item:nth-child(2) { animation-delay: .15s; }
+  .stat-item:nth-child(3) { animation-delay: .25s; }
+  .stat-item:nth-child(4) { animation-delay: .35s; }
+  .stat-item .number { font-size: 30px; font-weight: 700; color: var(--primary); display: block; }
+  .stat-item .label { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+
+  /* ============ CONTAINER ============ */
+  .container { max-width: 1200px; margin: 0 auto; padding: 36px 20px; }
+
+  .section-title {
+    font-size: 24px; font-weight: 700; color: var(--text-dark);
+    margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title svg { width: 24px; height: 24px; color: var(--primary); }
+
+  /* ============ CONTROLS ============ */
+  .controls { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; align-items: center; }
+
+  .search-box-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-box-wrap svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--text-light); pointer-events: none;
+  }
+  .search-box {
+    width: 100%; padding: 12px 16px 12px 38px;
+    border: 2px solid var(--border); border-radius: 25px; font-size: 14px;
+    background: var(--card-bg); color: var(--text-dark);
+    transition: all .4s ease-in-out;
+  }
+  .search-box:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--shadow-color); }
+
+  .filter-btn, .action-btn {
+    padding: 11px 18px; border: 2px solid var(--border);
+    background: var(--card-bg); color: var(--text-dark);
+    border-radius: 25px; cursor: pointer; font-weight: 600; font-size: 13.5px;
+    transition: all .4s ease-in-out;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .filter-btn svg, .action-btn svg { width: 15px; height: 15px; }
+  .filter-btn:hover, .action-btn:hover {
+    border-color: var(--primary); color: var(--primary);
+    background: var(--shadow-color); transform: translateY(-2px);
+  }
+  .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .filter-btn.fav-filter.active { background: var(--heart); border-color: var(--heart); }
+
+  .action-btn.pulse:hover { animation: pulseBtn 1s ease-in-out infinite; }
+  @keyframes pulseBtn { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+  /* ============ CAT GRID ============ */
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 10px;
+  }
+
+  .cat-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px var(--shadow-color);
+    transition: transform .4s ease-in-out, box-shadow .4s ease-in-out, opacity .4s ease-in-out;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    position: relative;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: cardIn .5s ease forwards;
+  }
+  @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+
+  .cat-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 16px 34px var(--shadow-color);
+  }
+
+  .cat-image-wrap { position: relative; height: 210px; overflow: hidden; background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%); }
+  .cat-image-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .5s ease-in-out;
+  }
+  .cat-card:hover .cat-image-wrap img { transform: scale(1.09); }
+
+  .fav-btn {
+    position: absolute; top: 10px; right: 10px; z-index: 3;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.92);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .25s ease-in-out, background .25s ease-in-out;
+  }
+  .fav-btn:hover { transform: scale(1.18); }
+  .fav-btn svg { width: 19px; height: 19px; color: #c9c9c9; transition: color .25s ease, fill .25s ease; }
+  .fav-btn.is-fav svg { color: var(--heart); fill: var(--heart); }
+  .fav-btn.is-fav { animation: heartPop .35s ease; }
+  @keyframes heartPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+  .cat-info { padding: 18px 20px 20px; }
+  .cat-name { font-size: 21px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+
+  .cat-location { display: flex; align-items: center; gap: 6px; color: var(--text-light); font-size: 13.5px; margin-bottom: 9px; }
+  .cat-location svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--primary); }
+
+  .cat-description { color: var(--text-light); font-size: 13.5px; margin-bottom: 12px; font-style: italic; line-height: 1.5; }
+
+  .cat-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag { background: var(--accent); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
+
+  .cat-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; font-size: 13.5px; color: var(--text-light); }
+  .cat-rating .stars { display: flex; gap: 1px; }
+  .cat-rating .stars svg { width: 14px; height: 14px; color: #FFB800; }
+
+  .adopt-btn {
+    width: 100%; padding: 12px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white; border: none; border-radius: 10px; font-weight: 600;
+    cursor: pointer; font-size: 14px;
+    transition: transform .4s ease-in-out, box-shadow .4s ease-in-out;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .adopt-btn svg { width: 15px; height: 15px; transition: transform .3s ease; }
+  .adopt-btn:hover { transform: scale(1.03); box-shadow: 0 8px 22px var(--shadow-color); }
+  .adopt-btn:hover svg { transform: translateX(3px); }
+
+  /* ============ CALCULATOR SECTION ============ */
+  .calc-section {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 30px;
+    margin: 36px 0;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 16px var(--shadow-color);
+    transition: background-color .4s ease-in-out;
+  }
+  .calc-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; }
+  @media (max-width: 768px) { .calc-grid { grid-template-columns: 1fr; } }
+
+  .calc-item { margin-bottom: 18px; }
+  .calc-item-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-dark);
+  }
+  .calc-item-header label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .calc-price { color: var(--primary); font-weight: 700; }
+
+  .calc-checkbox {
+    width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer;
+  }
+
+  .calc-slider-wrap { display: flex; align-items: center; gap: 12px; }
+  .calc-slider {
+    flex: 1; height: 6px; border-radius: 4px; -webkit-appearance: none;
+    background: var(--border); outline: none; cursor: pointer;
+  }
+  .calc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--primary); cursor: pointer; transition: transform .2s ease;
+  }
+  .calc-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .calc-slider-val { font-size: 13px; color: var(--text-light); min-width: 64px; text-align: right; }
+
+  .calc-result {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    border-radius: 16px; padding: 26px; color: white;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .calc-result .calc-label { font-size: 13px; opacity: 0.9; margin-bottom: 6px; }
+  .calc-result .calc-total { font-size: 38px; font-weight: 700; margin-bottom: 4px; transition: all .3s ease; }
+  .calc-result .calc-period { font-size: 13px; opacity: 0.85; }
+  .calc-result .calc-divider { width: 60%; height: 1px; background: rgba(255,255,255,0.3); margin: 16px 0; }
+  .calc-result .calc-note { font-size: 12px; opacity: 0.85; line-height: 1.5; }
+
+  /* ============ MODAL ============ */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    z-index: 2000; align-items: center; justify-content: center;
+    animation: fadeIn .3s ease; padding: 16px;
+  }
+  .modal.active { display: flex; }
+  .modal-content {
+    background: var(--card-bg); border-radius: 20px; padding: 30px;
+    max-width: 450px; width: 100%; max-height: 92vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideUp .3s ease;
+  }
+  .modal-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+  .modal-cat-image {
+    width: 80px; height: 80px; border-radius: 14px; object-fit: cover;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+  }
+  .modal-header h3 { color: var(--primary); font-size: 22px; margin: 0; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; margin-bottom: 7px; font-weight: 600; color: var(--text-dark); font-size: 13.5px; }
+  .form-group input, .form-group textarea {
+    width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px;
+    font-size: 14px; background: var(--background); color: var(--text-dark);
+    font-family: inherit; transition: all .4s ease-in-out;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px var(--shadow-color);
+  }
+
+  .modal-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  .btn-submit {
+    padding: 12px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;
+    font-size: 14px; transition: all .4s ease-in-out;
+  }
+  .btn-submit:hover { transform: scale(1.03); box-shadow: 0 6px 20px var(--shadow-color); }
+  .btn-cancel {
+    padding: 12px; background: var(--accent); color: var(--primary);
+    border: 2px solid var(--primary); border-radius: 10px; font-weight: 600; cursor: pointer;
+    font-size: 14px; transition: all .4s ease-in-out;
+  }
+  .btn-cancel:hover { background: transparent; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--success); color: white; padding: 15px 22px;
+    border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    display: none; z-index: 3000; animation: slideIn .3s ease;
+    font-size: 14px; max-width: 320px;
+  }
+  .toast.show { display: block; }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes slideIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: var(--primary); color: white; padding: 28px 20px;
+    text-align: center; margin-top: 50px; transition: background-color .4s ease-in-out;
+  }
+  footer p { margin: 0; font-size: 13.5px; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 768px) {
+    .hero h2 { font-size: 30px; }
+    .hero p { font-size: 15px; }
+    .controls { flex-direction: column; align-items: stretch; }
+    .search-box-wrap { width: 100%; }
+    .cats-grid { grid-template-columns: 1fr; }
+    .modal-content { padding: 22px; }
+    .header-right { gap: 10px; }
+    .calc-section { padding: 20px; }
+  }
+
+  .empty-state { text-align: center; padding: 60px 20px; grid-column: 1/-1; }
+  .empty-state h3 { color: var(--text-light); font-size: 19px; margin-bottom: 6px; }
+  .empty-state p { color: var(--text-light); font-size: 14px; }
+
+  /* focus visibility for accessibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--primary); outline-offset: 2px;
+  }
+</style>
 </head>
 <body>
-  <header class="header">
-    <div class="logo-circle"><img src="URL_LOGO_KAMU_DI_SINI" alt="Logo" onerror="this.src='https://via.placeholder.com/80?text=CAT'"></div>
-    <h1>Adopt Kucing 🐾</h1>
-    <p>Timika & Sekitarnya</p>
-  </header>
 
-  <div class="stats"><span>🐱 12 Ready</span><span>🏠 45 Adopted</span></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
 
-  <main class="main">
-    <button class="btn-meme" onclick="toggleMeme()">🎭 Mode Meme Kucing Lokal</button>
-    <div id="grid"></div>
-  </main>
-
-  <div id="adopt-modal">
-    <h3 id="cat-target">Adopsi</h3>
-    <input type="text" id="nama" placeholder="Nama Anda">
-    <input type="number" id="wa" placeholder="Nomor WhatsApp">
-    <button onclick="gasWA()">Kirim ke WhatsApp</button>
-    <button style="background:none; color:gray;" onclick="tutup()">Batal</button>
+<header>
+  <div class="header-content">
+    <a href="#" class="logo-section">
+      <div class="logo-mark">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 18 L20 6 L26 18 Z" fill="#fff"/>
+          <path d="M38 18 L44 6 L50 18 Z" fill="#fff"/>
+          <circle cx="32" cy="34" r="20" fill="#fff"/>
+          <circle cx="24" cy="32" r="2.4" fill="#C97C56"/>
+          <circle cx="40" cy="32" r="2.4" fill="#C97C56"/>
+          <path d="M28 40 Q32 44 36 40" stroke="#C97C56" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <path d="M32 37 L29 39 L35 39 Z" fill="#C97C56"/>
+          <path d="M32 48 C28 44 22 45 22 50 C22 54 27 57 32 60 C37 57 42 54 42 50 C42 45 36 44 32 48 Z" fill="#E0556F"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>Adopt Me 🐾</h1>
+        <p>Timika &amp; Sekitarnya</p>
+      </div>
+    </a>
+    <div class="header-right">
+      <nav class="nav-links">
+        <a href="#cats">Kucing</a>
+        <a href="#kalkulator">Kalkulator</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti mode terang/gelap">
+        <span class="knob">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a1 1 0 011 1v1a1 1 0 11-2 0V5a1 1 0 011-1zm0 14a4 4 0 100-8 4 4 0 000 8zm8-5a1 1 0 010 2h-1a1 1 0 110-2h1zM5 13a1 1 0 010-2H4a1 1 0 100 2h1zm12.07-6.36a1 1 0 011.41 1.41l-.7.71a1 1 0 11-1.42-1.41l.71-.71zM6.93 17.66a1 1 0 011.41-1.41l-.71.7a1 1 0 11-1.41-1.41zm10.84-1.41a1 1 0 011.41 1.41l-.71.71a1 1 0 11-1.41-1.42l.71-.7zM7.64 6.34a1 1 0 00-1.41-1.41l-.71.7a1 1 0 101.42 1.42z" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+        </span>
+      </button>
+    </div>
   </div>
+</header>
 
-  <script>
-    let isMeme = false;
-    let target = "";
-    const cats = [{n: "Oyen", l: "Timika", d: "Bar-bar tapi penyayang"}, {n: "Mochi", l: "Kuala Kencana", d: "Suka dipukpuk"}];
-    const memes = [{n: "Kucing Jaksel", l: "Jakarta", d: "Literally laper banget.."}, {n: "Kucing Papua", l: "Timika", d: "Tra lari, tra asik!"}];
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Temukan Teman Berbulu Anda</h2>
+      <p>Adopsi kucing lokal yang ramah dan penuh kasih sayang</p>
+      <div class="hero-paws" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="6" rx="2" ry="2.6"/><ellipse cx="13" cy="4.6" rx="2" ry="2.6"/><ellipse cx="18" cy="6" rx="2" ry="2.6"/><ellipse cx="20.5" cy="9.5" rx="2" ry="2.6"/><ellipse cx="13" cy="14" rx="6" ry="7"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="6" rx="2" ry="2.6"/><ellipse cx="13" cy="4.6" rx="2" ry="2.6"/><ellipse cx="18" cy="6" rx="2" ry="2.6"/><ellipse cx="20.5" cy="9.5" rx="2" ry="2.6"/><ellipse cx="13" cy="14" rx="6" ry="7"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="6" rx="2" ry="2.6"/><ellipse cx="13" cy="4.6" rx="2" ry="2.6"/><ellipse cx="18" cy="6" rx="2" ry="2.6"/><ellipse cx="20.5" cy="9.5" rx="2" ry="2.6"/><ellipse cx="13" cy="14" rx="6" ry="7"/></svg>
+      </div>
+    </div>
+  </section>
 
-    function render() {
-      const g = document.getElementById('grid'); g.innerHTML = "";
-      (isMeme ? memes : cats).forEach(i => {
-        g.innerHTML += `<div class="card ${isMeme?'meme-card':''}" onclick="buka('${i.n}')"><h3>${i.n}</h3><p>📍 ${i.l}</p><p><i>"${i.d}"</i></p></div>`;
-      });
-    }
-    function toggleMeme() { isMeme = !isMeme; render(); }
-    function buka(n) { target = n; document.getElementById('cat-target').innerText = "Adopsi " + n; document.getElementById('adopt-modal').style.display='block'; }
-    function tutup() { document.getElementById('adopt-modal').style.display='none'; }
-    function gasWA() {
-      const n = document.getElementById('nama').value;
-      if(!n) return alert("Isi nama dulu bos!");
-      window.open(`https://wa.me/6281234567890?text=Halo, saya ${n} ingin adopsi ${target}.`, '_blank');
-      tutup();
-    }
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').then(() => console.log("PWA Aktif!")); }
-    render();
-  </script>
+  <section class="stats">
+    <div class="stat-item"><span class="number">24</span><span class="label">Kucing Siap Adopsi</span></div>
+    <div class="stat-item"><span class="number">156</span><span class="label">Kucing Diadopsi</span></div>
+    <div class="stat-item"><span class="number">4.8★</span><span class="label">Rating Puas</span></div>
+    <div class="stat-item"><span class="number">5</span><span class="label">Tahun Melayani</span></div>
+  </section>
+
+  <section class="container" id="cats">
+    <h2 class="section-title">
+      <svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="6" rx="2" ry="2.6"/><ellipse cx="13" cy="4.6" rx="2" ry="2.6"/><ellipse cx="18" cy="6" rx="2" ry="2.6"/><ellipse cx="20.5" cy="9.5" rx="2" ry="2.6"/><ellipse cx="13" cy="14" rx="6" ry="7"/></svg>
+      Kucing yang Menanti Rumah Baru
+    </h2>
+
+    <div class="controls">
+      <div class="search-box-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-box" id="searchInput" placeholder="Cari nama kucing...">
+      </div>
+      <button class="filter-btn active" onclick="filterCats('semua', this)">Semua</button>
+      <button class="filter-btn" onclick="filterCats('ramah', this)">Ramah</button>
+      <button class="filter-btn" onclick="filterCats('aktif', this)">Aktif</button>
+      <button class="filter-btn fav-filter" onclick="filterCats('favorit', this)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.7-4.35-9.3-8.1C1 10.1 1.7 6.6 4.7 5.1c2.4-1.2 4.9-.2 6.3 1.6L12 7.9l1-1.2c1.4-1.8 3.9-2.8 6.3-1.6 3 1.5 3.7 5 2 7.8C18.7 16.65 12 21 12 21z"/></svg>
+        Favorit Saya <span id="favCountBadge">(0)</span>
+      </button>
+      <button class="action-btn pulse" onclick="toggleMeme()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9a3 3 0 1 1 6 0c0 2-3 3-3 3"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/><circle cx="12" cy="12" r="10"/></svg>
+        Meme Mode
+      </button>
+    </div>
+
+    <div class="cats-grid" id="catsGrid"></div>
+  </section>
+
+  <section class="container" id="kalkulator">
+    <div class="calc-section">
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+        Kalkulator Kebutuhan Bulanan
+      </h2>
+      <div class="calc-grid">
+        <div class="calc-inputs">
+
+          <div class="calc-item">
+            <div class="calc-item-header">
+              <label><input type="checkbox" class="calc-checkbox" id="chk-makanan" checked onchange="updateCalc()"> 🍽️ Makanan kucing</label>
+              <span class="calc-price" id="price-makanan">Rp 150.000</span>
+            </div>
+            <div class="calc-slider-wrap">
+              <input type="range" class="calc-slider" id="slider-makanan" min="50000" max="400000" step="10000" value="150000" oninput="updateCalc()">
+              <span class="calc-slider-val" id="val-makanan">Standar</span>
+            </div>
+          </div>
+
+          <div class="calc-item">
+            <div class="calc-item-header">
+              <label><input type="checkbox" class="calc-checkbox" id="chk-pasir" checked onchange="updateCalc()"> 🐾 Pasir kucing</label>
+              <span class="calc-price" id="price-pasir">Rp 60.000</span>
+            </div>
+            <div class="calc-slider-wrap">
+              <input type="range" class="calc-slider" id="slider-pasir" min="20000" max="150000" step="5000" value="60000" oninput="updateCalc()">
+              <span class="calc-slider-val" id="val-pasir">Standar</span>
+            </div>
+          </div>
+
+          <div class="calc-item">
+            <div class="calc-item-header">
+              <label><input type="checkbox" class="calc-checkbox" id="chk-vaksin" onchange="updateCalc()"> 💉 Vaksin &amp; kesehatan (tahunan/12)</label>
+              <span class="calc-price" id="price-vaksin">Rp 41.000</span>
+            </div>
+            <div class="calc-slider-wrap">
+              <input type="range" class="calc-slider" id="slider-vaksin" min="200000" max="1000000" step="50000" value="500000" oninput="updateCalc()">
+              <span class="calc-slider-val" id="val-vaksin">/ tahun</span>
+            </div>
+          </div>
+
+          <div class="calc-item">
+            <div class="calc-item-header">
+              <label><input type="checkbox" class="calc-checkbox" id="chk-mainan" onchange="updateCalc()"> 🧶 Mainan &amp; aksesoris</label>
+              <span class="calc-price" id="price-mainan">Rp 50.000</span>
+            </div>
+            <div class="calc-slider-wrap">
+              <input type="range" class="calc-slider" id="slider-mainan" min="0" max="200000" step="10000" value="50000" oninput="updateCalc()">
+              <span class="calc-slider-val" id="val-mainan">Pilihan</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="calc-result">
+          <span class="calc-label">Perkiraan Biaya</span>
+          <span class="calc-total" id="calcTotal">Rp 210.000</span>
+          <span class="calc-period">per bulan</span>
+          <div class="calc-divider"></div>
+          <p class="calc-note">Estimasi ini membantu Anda mempersiapkan diri sebelum mengadopsi. Biaya aktual dapat berbeda tergantung ukuran &amp; kebutuhan kucing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="adoptModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img id="modalCatImage" class="modal-cat-image" alt="Cat">
+      <div><h3 id="modalCatName">Adopsi Kucing</h3></div>
+    </div>
+
+    <form id="adoptForm" onsubmit="handleAdopt(event)">
+      <div class="form-group">
+        <label for="adoptName">Nama Anda</label>
+        <input type="text" id="adoptName" placeholder="Contoh: Budi Santoso" required>
+      </div>
+      <div class="form-group">
+        <label for="adoptPhone">Nomor WhatsApp</label>
+        <input type="tel" id="adoptPhone" placeholder="Contoh: 081234567890" required>
+      </div>
+      <div class="form-group">
+        <label for="adoptEmail">Email</label>
+        <input type="email" id="adoptEmail" placeholder="Contoh: budi@email.com" required>
+      </div>
+      <div class="form-group">
+        <labelSB for="adoptAddress">Alamat</labelSB>
+        <textarea id="adoptAddress" placeholder="Alamat lengkap Anda" rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="adoptMessage">Pesan Khusus</label>
+        <textarea id="adoptMessage" placeholder="Ceritakan kenapa ingin mengadopsi kucing ini..." rows="3"></textarea>
+      </div>
+      <div class="modal-buttons">
+        <button type="submit" class="btn-submit">Kirim ke WhatsApp</button>
+        <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer id="kontak">
+  <p>©️ 2026 Adopt Me - Adopsi Kucing Lokal Timika | 📱 WhatsApp: +62 812-3456-7890 | 💌 Email: adoptkucing@timika.id</p>
+</footer>
+
+<script>
+/* ============================================================
+   DATA KUCING — foto AI konsisten via URL Unsplash statis
+   ============================================================ */
+const catsData = [
+  { id: 1, name: "Oyen", location: "Timika",
+    description: "Kucing orange yang sangat ramah dan suka bermain",
+    image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80",
+    tags: ["Ramah", "Energik"], rating: 5, reviews: 24, age: "2 tahun",
+    personality: "Playful & Affectionate" },
+  { id: 2, name: "Mochi", location: "Kuala Kencana",
+    description: "Kucing putih yang lembut dan suka dielus dengan lembut",
+    image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=80",
+    tags: ["Lembut", "Tenang"], rating: 4.8, reviews: 18, age: "1.5 tahun",
+    personality: "Calm & Gentle" },
+  { id: 3, name: "Garfield", location: "Timika",
+    description: "Kucing orange besar yang penyayang dan santai",
+    image: "https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=600&q=80",
+    tags: ["Ramah", "Penyayang"], rating: 4.9, reviews: 31, age: "3 tahun",
+    personality: "Loving & Relaxed" },
+  { id: 4, name: "Luna", location: "Jaya Wijaya",
+    description: "Kucing hitam yang misterius dan penuh kasih sayang",
+    image: "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=600&q=80",
+    tags: ["Aktif", "Ramah"], rating: 4.7, reviews: 22, age: "1 tahun",
+    personality: "Active & Mysterious" },
+  { id: 5, name: "Whiskers", location: "Timika",
+    description: "Kucing kecil yang menggemaskan dan penuh energi",
+    image: "https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=600&q=80",
+    tags: ["Kecil", "Aktif"], rating: 5, reviews: 19, age: "8 bulan",
+    personality: "Playful & Cute" },
+  { id: 6, name: "Bella", location: "Kuala Kencana",
+    description: "Kucing cantik yang elegan dan santai",
+    image: "https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=600&q=80",
+    tags: ["Lembut", "Ramah"], rating: 4.8, reviews: 26, age: "2.5 tahun",
+    personality: "Elegant & Sweet" }
+];
+
+const memeData = [
+  { id: 101, name: "Kucing Jaksel", location: "Jakarta",
+    description: "Literally laper banget, tidur terus di AC, dan nolak makanan murah",
+    image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80",
+    tags: ["Meme", "Jaksel"], rating: 5, reviews: 999, age: "Entah berapa",
+    personality: "Baper & Picky" },
+  { id: 102, name: "Kucing Papua", location: "Timika",
+    description: "Tra lari, tra asik! Tapi bisa kejang-kejang klo liat kecoa",
+    image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=80",
+    tags: ["Meme", "Lokal"], rating: 4.8, reviews: 876, age: "Udah lama",
+    personality: "Santuy & Authentic" }
+];
+
+const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%23F5A76E'/%3E%3C/svg%3E";
+
+let currentCats = catsData;
+let isMemeMode = false;
+let isFavMode = false;
+let selectedCat = null;
+let favIds = JSON.parse(localStorage.getItem('adoptme_favorites') || '[]');
+
+/* ============================================================
+   ICON HELPERS (inline SVG strings)
+   ============================================================ */
+const ICON_LOCATION = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>`;
+const ICON_HEART = (filled) => `<svg viewBox="0 0 24 24" ${filled ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2"'}><path d="M12 21s-6.7-4.35-9.3-8.1C1 10.1 1.7 6.6 4.7 5.1c2.4-1.2 4.9-.2 6.3 1.6L12 7.9l1-1.2c1.4-1.8 3.9-2.8 6.3-1.6 3 1.5 3.7 5 2 7.8C18.7 16.65 12 21 12 21z"/></svg>`;
+const ICON_STAR = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.7 7-6.3-3.8L5.7 21l1.7-7L2 9.3l7.1-.7z"/></svg>`;
+const ICON_ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`;
+
+function starsHtml(rating) {
+  const full = Math.floor(rating);
+  let html = '';
+  for (let i = 0; i < full; i++) html += ICON_STAR;
+  return html;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  applyStoredTheme();
+  renderCats();
+  setupSearch();
+  updateFavBadge();
+  updateCalc();
+}
+
+function applyStoredTheme() {
+  const saved = localStorage.getItem('adoptme_theme');
+  if (saved === 'dark' || saved === 'light') {
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  let next;
+  if (current === 'dark') next = 'light';
+  else if (current === 'light') next = 'dark';
+  else {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    next = prefersDark ? 'light' : 'dark';
+  }
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('adoptme_theme', next);
+}
+
+/* ============================================================
+   RENDER CATS
+   ============================================================ */
+function renderCats(cats = currentCats) {
+  const grid = document.getElementById('catsGrid');
+
+  let list = cats;
+  if (isFavMode) list = list.filter(c => favIds.includes(c.id));
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <h3>Kucing tidak ditemukan 🔍</h3>
+        <p>${isFavMode ? 'Belum ada kucing favorit. Tap ❤️ pada kartu kucing!' : 'Coba cari dengan kata kunci lain'}</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((cat, i) => {
+    const isFav = favIds.includes(cat.id);
+    return `
+    <div class="cat-card" style="animation-delay:${i * 0.07}s" onclick="openModal(${cat.id})">
+      <div class="cat-image-wrap">
+        <img src="${cat.image}" alt="${cat.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
+        <button class="fav-btn ${isFav ? 'is-fav' : ''}" onclick="toggleFavorite(${cat.id}, event)" aria-label="Tambah ke favorit">
+          ${ICON_HEART(isFav)}
+        </button>
+      </div>
+      <div class="cat-info">
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-location">${ICON_LOCATION} ${cat.location}</div>
+        <div class="cat-description">"${cat.description}"</div>
+        <div class="cat-tags">${cat.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="cat-rating">
+          <span class="stars">${starsHtml(cat.rating)}</span>
+          <span>${cat.rating} (${cat.reviews} review)</span>
+        </div>
+        <button class="adopt-btn" onclick="event.stopPropagation();openModal(${cat.id})">
+          Adopsi Sekarang ${ICON_ARROW}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   FAVORITES (localStorage)
+   ============================================================ */
+function toggleFavorite(catId, e) {
+  e.stopPropagation();
+  if (favIds.includes(catId)) {
+    favIds = favIds.filter(id => id !== catId);
+  } else {
+    favIds.push(catId);
+  }
+  localStorage.setItem('adoptme_favorites', JSON.stringify(favIds));
+  updateFavBadge();
+  renderCats();
+}
+
+function updateFavBadge() {
+  const badge = document.getElementById('favCountBadge');
+  if (badge) badge.textContent = `(${favIds.length})`;
+}
+
+/* ============================================================
+   FILTER / SEARCH / MEME MODE
+   ============================================================ */
+function filterCats(category, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  isFavMode = (category === 'favorit');
+
+  if (isMemeMode && category !== 'favorit') {
+    renderCats();
+    return;
+  }
+
+  const base = isMemeMode ? memeData : catsData;
+  let filtered = base;
+  if (category === 'ramah') filtered = base.filter(c => c.tags.includes('Ramah'));
+  else if (category === 'aktif') filtered = base.filter(c => c.tags.includes('Aktif') || c.tags.includes('Energik'));
+
+  currentCats = filtered;
+  renderCats(filtered);
+}
+
+function setupSearch() {
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase();
+    const base = isMemeMode ? memeData : catsData;
+    const filtered = base.filter(cat =>
+      cat.name.toLowerCase().includes(query) ||
+      cat.description.toLowerCase().includes(query)
+    );
+    currentCats = filtered;
+    renderCats(filtered);
+  });
+}
+
+function toggleMeme() {
+  isMemeMode = !isMemeMode;
+  isFavMode = false;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-btn').classList.add('active');
+  currentCats = isMemeMode ? memeData : catsData;
+  document.getElementById('searchInput').value = '';
+  renderCats();
+  showToast(isMemeMode ? '🎭 Meme Mode Aktif!' : '😺 Mode Normal Aktif!');
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(catId) {
+  const pool = isMemeMode ? memeData : catsData;
+  const cat = pool.find(c => c.id === catId) || catsData.find(c => c.id === catId);
+  selectedCat = cat;
+
+  document.getElementById('modalCatImage').src = cat.image;
+  document.getElementById('modalCatImage').onerror = function () { this.src = FALLBACK_IMG; };
+  document.getElementById('modalCatName').textContent = `Adopsi ${cat.name}`;
+  document.getElementById('adoptForm').reset();
+  document.getElementById('adoptModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('adoptModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function handleAdopt(e) {
+  e.preventDefault();
+  const name = document.getElementById('adoptName').value;
+  const phone = document.getElementById('adoptPhone').value;
+  const email = document.getElementById('adoptEmail').value;
+  const address = document.getElementById('adoptAddress').value;
+  const message = document.getElementById('adoptMessage').value;
+
+  const whatsappMessage = `Halo! Saya ${name} ingin menanyakan tentang adopsi kucing ${selectedCat.name}.
+
+📱 Nomor HP: ${phone}
+📧 Email: ${email}
+📍 Alamat: ${address}
+
+💬 Pesan: ${message || 'Saya sangat tertarik untuk mengadopsi kucing ini!'}
+
+Mohon hubungi saya sesegera mungkin. Terima kasih!`;
+
+  const whatsappUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(whatsappMessage)}`;
+  window.open(whatsappUrl, '_blank');
+
+  closeModal();
+  showToast(`✅ Permintaan adopsi ${selectedCat.name} terkirim ke WhatsApp!`);
+}
+
+document.getElementById('adoptModal').addEventListener('click', (e) => {
+  if (e.target.id === 'adoptModal') closeModal();
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   COST CALCULATOR
+   ============================================================ */
+function fmtRupiah(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+
+function updateCalc() {
+  const makanan = parseInt(document.getElementById('slider-makanan').value, 10);
+  const pasir   = parseInt(document.getElementById('slider-pasir').value, 10);
+  const vaksinYear = parseInt(document.getElementById('slider-vaksin').value, 10);
+  const vaksinMonth = vaksinYear / 12;
+  const mainan  = parseInt(document.getElementById('slider-mainan').value, 10);
+
+  document.getElementById('price-makanan').textContent = fmtRupiah(makanan);
+  document.getElementById('price-pasir').textContent   = fmtRupiah(pasir);
+  document.getElementById('price-vaksin').textContent  = fmtRupiah(vaksinMonth);
+  document.getElementById('price-mainan').textContent  = fmtRupiah(mainan);
+
+  document.getElementById('val-makanan').textContent = labelFor(makanan, [100000, 250000], ['Hemat','Standar','Premium']);
+  document.getElementById('val-pasir').textContent   = labelFor(pasir, [40000, 90000], ['Hemat','Standar','Premium']);
+  document.getElementById('val-vaksin').textContent  = fmtRupiah(vaksinYear) + ' / thn';
+  document.getElementById('val-mainan').textContent  = mainan === 0 ? 'Tidak ada' : labelFor(mainan, [50000, 120000], ['Hemat','Standar','Premium']);
+
+  let total = 0;
+  if (document.getElementById('chk-makanan').checked) total += makanan;
+  if (document.getElementById('chk-pasir').checked)   total += pasir;
+  if (document.getElementById('chk-vaksin').checked)  total += vaksinMonth;
+  if (document.getElementById('chk-mainan').checked)  total += mainan;
+
+  document.getElementById('calcTotal').textContent = fmtRupiah(total);
+}
+
+function labelFor(val, thresholds, labels) {
+  if (val < thresholds[0]) return labels[0];
+  if (val < thresholds[1]) return labels[1];
+  return labels[2];
+}
+
+/* ============================================================
+   START
+   ============================================================ */
+window.addEventListener('load', init);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {
+    console.log("Service Worker tidak tersedia");
+  });
+}
+</script>
 </body>
 </html>
+
+```
